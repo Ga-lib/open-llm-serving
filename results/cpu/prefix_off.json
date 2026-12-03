@@ -1,0 +1,65 @@
+{
+  "label": "Prefix caching OFF",
+  "engine": "vLLM 0.34.0 (CPU)",
+  "model": "Qwen/Qwen3-0.6B",
+  "workload": {
+    "input_tokens": 1024,
+    "output_tokens": 32,
+    "shape": "shared",
+    "requests_per_user": 3
+  },
+  "slo": {
+    "ttft_s": 2.0,
+    "tpot_s": 0.2
+  },
+  "host": {
+    "machine": "x86_64",
+    "python": "3.12.16"
+  },
+  "timestamp": "2026-12-03T18:46:36+00:00",
+  "points": [
+    {
+      "concurrency": 4,
+      "requests": 12,
+      "failed": 0,
+      "duration_s": 32.46,
+      "request_throughput": 0.37,
+      "output_throughput": 11.8,
+      "total_throughput": 322.5,
+      "mean_prompt_tokens": 840.2,
+      "mean_output_tokens": 32.0,
+      "ttft_ms": {
+        "mean": 5496.2,
+        "p50": 6166.9,
+        "p90": 7054.7,
+        "p99": 8245.7
+      },
+      "tpot_ms": {
+        "mean": 170.9,
+        "p50": 148.0,
+        "p90": 276.7,
+        "p99": 280.0
+      },
+      "itl_ms": {
+        "mean": 170.9,
+        "p50": 77.3,
+        "p90": 123.5,
+        "p99": 2104.6
+      },
+      "e2e_ms": {
+        "mean": 10795.2,
+        "p50": 10781.7,
+        "p90": 10922.6,
+        "p99": 12789.4
+      },
+      "goodput_rps": 0.0,
+      "slo_attainment": 0.0,
+      "server": {
+        "peak_kv_cache_usage": 0.096,
+        "peak_running": 4.0,
+        "peak_waiting": 3.0,
+        "preemptions": 0
+      }
+    }
+  ]
+}

@@ -1,0 +1,198 @@
+{
+  "label": "Concurrency sweep (CPU, vLLM 0.34.0)",
+  "engine": "vLLM 0.34.0 (CPU)",
+  "model": "Qwen/Qwen3-0.6B",
+  "workload": {
+    "input_tokens": 256,
+    "output_tokens": 64,
+    "shape": "unique",
+    "requests_per_user": 2
+  },
+  "slo": {
+    "ttft_s": 2.0,
+    "tpot_s": 0.2
+  },
+  "host": {
+    "machine": "x86_64",
+    "python": "3.12.16"
+  },
+  "timestamp": "2026-12-03T18:44:26+00:00",
+  "points": [
+    {
+      "concurrency": 1,
+      "requests": 2,
+      "failed": 0,
+      "duration_s": 6.33,
+      "request_throughput": 0.316,
+      "output_throughput": 20.2,
+      "total_throughput": 89.5,
+      "mean_prompt_tokens": 219.5,
+      "mean_output_tokens": 64.0,
+      "ttft_ms": {
+        "mean": 531.0,
+        "p50": 531.0,
+        "p90": 574.2,
+        "p99": 584.0
+      },
+      "tpot_ms": {
+        "mean": 41.7,
+        "p50": 41.7,
+        "p90": 42.2,
+        "p99": 42.4
+      },
+      "itl_ms": {
+        "mean": 41.7,
+        "p50": 38.1,
+        "p90": 43.2,
+        "p99": 131.8
+      },
+      "e2e_ms": {
+        "mean": 3156.3,
+        "p50": 3156.3,
+        "p90": 3234.5,
+        "p99": 3252.1
+      },
+      "goodput_rps": 0.316,
+      "slo_attainment": 1.0,
+      "server": {
+        "peak_waiting": 0.0,
+        "peak_running": 1.0,
+        "peak_kv_cache_usage": 0.01,
+        "prefix_cache_hit_rate": 0.0,
+        "preemptions": 0
+      }
+    },
+    {
+      "concurrency": 2,
+      "requests": 4,
+      "failed": 0,
+      "duration_s": 7.9,
+      "request_throughput": 0.506,
+      "output_throughput": 32.4,
+      "total_throughput": 143.4,
+      "mean_prompt_tokens": 219.2,
+      "mean_output_tokens": 64.0,
+      "ttft_ms": {
+        "mean": 720.9,
+        "p50": 720.5,
+        "p90": 949.6,
+        "p99": 955.3
+      },
+      "tpot_ms": {
+        "mean": 50.6,
+        "p50": 50.6,
+        "p90": 53.8,
+        "p99": 54.0
+      },
+      "itl_ms": {
+        "mean": 50.6,
+        "p50": 43.1,
+        "p90": 49.0,
+        "p99": 148.3
+      },
+      "e2e_ms": {
+        "mean": 3907.7,
+        "p50": 3907.4,
+        "p90": 3946.2,
+        "p99": 3953.8
+      },
+      "goodput_rps": 0.506,
+      "slo_attainment": 1.0,
+      "server": {
+        "peak_waiting": 1.0,
+        "peak_running": 2.0,
+        "peak_kv_cache_usage": 0.021,
+        "prefix_cache_hit_rate": 0.0,
+        "preemptions": 0
+      }
+    },
+    {
+      "concurrency": 4,
+      "requests": 8,
+      "failed": 0,
+      "duration_s": 10.92,
+      "request_throughput": 0.733,
+      "output_throughput": 46.9,
+      "total_throughput": 207.0,
+      "mean_prompt_tokens": 218.5,
+      "mean_output_tokens": 64.0,
+      "ttft_ms": {
+        "mean": 1503.2,
+        "p50": 1836.8,
+        "p90": 1841.0,
+        "p99": 1841.3
+      },
+      "tpot_ms": {
+        "mean": 62.5,
+        "p50": 57.6,
+        "p90": 78.0,
+        "p99": 78.6
+      },
+      "itl_ms": {
+        "mean": 62.5,
+        "p50": 52.1,
+        "p90": 59.7,
+        "p99": 148.3
+      },
+      "e2e_ms": {
+        "mean": 5440.5,
+        "p50": 5446.4,
+        "p90": 5473.9,
+        "p99": 5475.7
+      },
+      "goodput_rps": 0.733,
+      "slo_attainment": 1.0,
+      "server": {
+        "peak_waiting": 3.0,
+        "peak_running": 4.0,
+        "peak_kv_cache_usage": 0.041,
+        "prefix_cache_hit_rate": 0.0,
+        "preemptions": 0
+      }
+    },
+    {
+      "concurrency": 8,
+      "requests": 16,
+      "failed": 0,
+      "duration_s": 17.6,
+      "request_throughput": 0.909,
+      "output_throughput": 58.2,
+      "total_throughput": 258.1,
+      "mean_prompt_tokens": 219.9,
+      "mean_output_tokens": 64.0,
+      "ttft_ms": {
+        "mean": 3323.6,
+        "p50": 3648.2,
+        "p90": 3793.9,
+        "p99": 3795.2
+      },
+      "tpot_ms": {
+        "mean": 86.7,
+        "p50": 81.0,
+        "p90": 105.0,
+        "p99": 131.1
+      },
+      "itl_ms": {
+        "mean": 86.7,
+        "p50": 75.2,
+        "p90": 85.1,
+        "p99": 160.8
+      },
+      "e2e_ms": {
+        "mean": 8783.7,
+        "p50": 8788.6,
+        "p90": 8898.5,
+        "p99": 8903.8
+      },
+      "goodput_rps": 0.114,
+      "slo_attainment": 0.125,
+      "server": {
+        "peak_waiting": 7.0,
+        "peak_running": 8.0,
+        "peak_kv_cache_usage": 0.082,
+        "prefix_cache_hit_rate": 0.0,
+        "preemptions": 0
+      }
+    }
+  ]
+}
