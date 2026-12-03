@@ -28,17 +28,26 @@ jobs:
           python-version: "3.12"
       - name: Install the benchmark client
         run: uv sync
-      - name: Install vLLM (official CPU wheel, latest stable release)
+      - name: Install vLLM (official CPU wheel, newest release that ships one)
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          VLLM_VERSION=$(gh api repos/vllm-project/vllm/releases/latest --jq .tag_name | sed 's/^v//')
-          echo "VLLM_VERSION=$VLLM_VERSION" >> "$GITHUB_ENV"
+          # Wheel file names vary between releases, so pick the asset from the release's
+          # own file list instead of guessing it. Not every release ships CPU wheels:
+          # walk back from the newest stable release until one does.
+          for tag in $(gh api "repos/vllm-project/vllm/releases?per_page=10" \
+                         --jq '.[] | select(.prerelease == false) | .tag_name'); do
+            URL=$(gh api "repos/vllm-project/vllm/releases/tags/$tag" --jq \
+              '.assets[].browser_download_url | select(test("cpu.*x86_64.*\\.whl$"))' | head -1)
+            [ -n "$URL" ] && break
+            echo "no x86_64 CPU wheel in $tag"
+          done
+          [ -n "$URL" ] || { echo "::error::no release with an x86_64 CPU wheel"; exit 1; }
+          echo "VLLM_VERSION=${tag#v}" >> "$GITHUB_ENV"
+          echo "installing $URL"
           uv venv /tmp/vllm --python 3.12
-          VIRTUAL_ENV=/tmp/vllm uv pip install \
-            "https://github.com/vllm-project/vllm/releases/download/v${VLLM_VERSION}/vllm-${VLLM_VERSION}+cpu-cp38-abi3-manylinux_2_34_x86_64.whl" \
-            --torch-backend cpu
-          lscpu | grep -E "Model name|^CPU\(s\)|Flags" | cut -c1-200
+          VIRTUAL_ENV=/tmp/vllm uv pip install "$URL" --torch-backend cpu
+          lscpu | grep -E "Model name|^CPU\(s\)" ; grep -o -w 'avx2\|avx512f\|avx512_bf16\|amx_bf16' /proc/cpuinfo | sort -u
       - name: Serve (prefix caching on, the default)
         run: bash scripts/serve_cpu.sh /tmp/vllm "$MODEL"
       - name: Concurrency sweep
@@ -63,8 +72,12 @@ jobs:
       - name: Report
         if: always()
         run: |
-          uv run python scripts/report.py $OUT/*.json | tee $OUT/README.md >> "$GITHUB_STEP_SUMMARY"
-          tail -30 vllm.log
+          if ls $OUT/*.json >/dev/null 2>&1; then
+            uv run python scripts/report.py $OUT/*.json | tee $OUT/README.md >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "No results: see the failed step above." >> "$GITHUB_STEP_SUMMARY"
+          fi
+          [ -f vllm.log ] && tail -30 vllm.log
           echo "RESULTS_TGZ_BEGIN"; tar czf - $OUT | base64 -w0; echo; echo "RESULTS_TGZ_END"
       - uses: actions/upload-artifact@v4
         if: always()
