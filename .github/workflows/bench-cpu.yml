@@ -1,0 +1,75 @@
+name: CPU benchmark
+
+# Serves a small open-weight model with vLLM's official CPU build on a free GitHub
+# runner and benchmarks it with the harness: a concurrency sweep, then the same
+# shared-prefix workload with prefix caching on and off. Costs no API quota.
+on:
+  push:
+    branches: [main]
+    paths: ["src/**", "scripts/**", ".github/workflows/bench-cpu.yml"]
+  workflow_dispatch:
+
+concurrency:
+  group: bench-cpu
+  cancel-in-progress: true
+
+env:
+  MODEL: Qwen/Qwen3-0.6B
+  OUT: results/cpu
+
+jobs:
+  bench:
+    runs-on: ubuntu-latest  # 4 vCPU, 16 GB RAM
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+      - name: Install the benchmark client
+        run: uv sync
+      - name: Install vLLM (official CPU wheel, latest stable release)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VLLM_VERSION=$(gh api repos/vllm-project/vllm/releases/latest --jq .tag_name | sed 's/^v//')
+          echo "VLLM_VERSION=$VLLM_VERSION" >> "$GITHUB_ENV"
+          uv venv /tmp/vllm --python 3.12
+          VIRTUAL_ENV=/tmp/vllm uv pip install \
+            "https://github.com/vllm-project/vllm/releases/download/v${VLLM_VERSION}/vllm-${VLLM_VERSION}+cpu-cp38-abi3-manylinux_2_34_x86_64.whl" \
+            --torch-backend cpu
+          lscpu | grep -E "Model name|^CPU\(s\)|Flags" | cut -c1-200
+      - name: Serve (prefix caching on, the default)
+        run: bash scripts/serve_cpu.sh /tmp/vllm "$MODEL"
+      - name: Concurrency sweep
+        run: |
+          uv run llm-bench --model "$MODEL" --metrics-url http://localhost:8000/metrics \
+            --concurrency 1,2,4,8 --requests-per-user 2 --input-tokens 256 --output-tokens 64 \
+            --label "Concurrency sweep (CPU, vLLM $VLLM_VERSION)" --engine "vLLM $VLLM_VERSION (CPU)" --out $OUT/sweep.json
+      - name: Shared prefix, caching on
+        run: |
+          uv run llm-bench --model "$MODEL" --metrics-url http://localhost:8000/metrics \
+            --concurrency 4 --requests-per-user 3 --input-tokens 1024 --output-tokens 32 \
+            --shape shared --label "Prefix caching ON" --engine "vLLM $VLLM_VERSION (CPU)" --out $OUT/prefix_on.json
+      - name: Restart with prefix caching off
+        run: |
+          kill "$(cat vllm.pid)"; sleep 10
+          bash scripts/serve_cpu.sh /tmp/vllm "$MODEL" --no-enable-prefix-caching
+      - name: Shared prefix, caching off
+        run: |
+          uv run llm-bench --model "$MODEL" --metrics-url http://localhost:8000/metrics \
+            --concurrency 4 --requests-per-user 3 --input-tokens 1024 --output-tokens 32 \
+            --shape shared --label "Prefix caching OFF" --engine "vLLM $VLLM_VERSION (CPU)" --out $OUT/prefix_off.json
+      - name: Report
+        if: always()
+        run: |
+          uv run python scripts/report.py $OUT/*.json | tee $OUT/README.md >> "$GITHUB_STEP_SUMMARY"
+          tail -30 vllm.log
+          echo "RESULTS_TGZ_BEGIN"; tar czf - $OUT | base64 -w0; echo; echo "RESULTS_TGZ_END"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cpu-results
+          path: |
+            results/cpu/
+            vllm.log

@@ -55,6 +55,7 @@ async def sweep(args: argparse.Namespace) -> dict:
                   f"  TPOT p50 {s.tpot_ms['p50']} ms  failed {s.failed}", flush=True)  # fmt: skip
     return {
         "label": args.label,
+        "engine": args.engine,
         "model": args.model,
         "workload": {"input_tokens": args.input_tokens, "output_tokens": args.output_tokens,
                      "shape": args.shape, "requests_per_user": args.requests_per_user},
@@ -80,6 +81,9 @@ def main() -> None:
     ap.add_argument("--timeout", type=float, default=600)
     ap.add_argument("--no-ignore-eos", action="store_true", help="for servers without it")
     ap.add_argument("--label", default="")
+    ap.add_argument(
+        "--engine", default="", help='recorded in the results, e.g. "vLLM 0.32.0 (CPU)"'
+    )
     ap.add_argument("--out", type=Path)
     args = ap.parse_args()
 
