@@ -1,0 +1,85 @@
+# vLLM + Prometheus + Grafana on one GPU host.
+#
+#   cd deploy && docker compose up -d                 # serve + monitor
+#   open http://localhost:3000                        # Grafana: "vLLM serving" dashboard
+#   docker compose --profile bench run --rm bench     # load test from inside the network
+#
+# Requires the NVIDIA Container Toolkit. Defaults suit one 16 GB T4: a 4B model in fp16
+# (Turing GPUs have no bfloat16). Override any of them, e.g. MODEL=Qwen/Qwen3-4B-AWQ.
+
+name: llm-serving
+
+services:
+  vllm:
+    image: vllm/vllm-openai:v0.32.0  # pinned: benchmarks are only comparable on one version
+    command:
+      - --model=${MODEL:-Qwen/Qwen3-4B}
+      - --dtype=${DTYPE:-half}
+      - --max-model-len=${MAX_MODEL_LEN:-4096}
+      - --gpu-memory-utilization=${GPU_MEM_UTIL:-0.90}
+      - --tensor-parallel-size=${TP:-1}
+    ports: ["8000:8000"]
+    ipc: host  # PyTorch shared memory between workers (needed for tensor parallelism)
+    volumes:
+      - hf-cache:/root/.cache/huggingface  # weights survive container restarts
+    environment:
+      - HF_TOKEN=${HF_TOKEN:-}
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8000/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 40  # first start downloads weights and captures CUDA graphs
+    restart: unless-stopped
+
+  prometheus:
+    image: prom/prometheus:v2.53.0
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.retention.time=7d
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prom-data:/prometheus
+    ports: ["9090:9090"]
+    restart: unless-stopped
+
+  grafana:
+    image: grafana/grafana:11.1.0
+    environment:
+      # Local demo convenience: read-only anonymous access. Remove for any shared host.
+      - GF_AUTH_ANONYMOUS_ENABLED=true
+      - GF_AUTH_ANONYMOUS_ORG_ROLE=Viewer
+      - GF_SECURITY_ADMIN_PASSWORD=${GRAFANA_PASSWORD:-change-me}
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
+    ports: ["3000:3000"]
+    depends_on: [prometheus]
+    restart: unless-stopped
+
+  bench:
+    profiles: ["bench"]  # not started by `up`; run on demand
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile.bench
+    command:
+      - --base-url=http://vllm:8000/v1
+      - --metrics-url=http://vllm:8000/metrics
+      - --model=${MODEL:-Qwen/Qwen3-4B}
+      - --concurrency=1,4,16,32
+      - --out=/results/compose-run.json
+    volumes:
+      - ../results:/results
+    depends_on:
+      vllm:
+        condition: service_healthy
+
+volumes:
+  hf-cache:
+  prom-data:

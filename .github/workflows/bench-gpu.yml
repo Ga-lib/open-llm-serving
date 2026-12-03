@@ -1,0 +1,75 @@
+name: GPU benchmark (Kaggle)
+
+# Pushes kaggle/bench_gpu.py as a private Kaggle kernel on 2x T4, waits for it, and
+# downloads the results. Manual only: each run uses about 1 hour of the free weekly
+# Kaggle GPU quota. Needs repository secrets KAGGLE_USERNAME and KAGGLE_KEY.
+on:
+  workflow_dispatch:
+    inputs:
+      experiments:
+        description: "Comma-separated subset (empty = all): fp16_tp1,awq_tp1,fp16_tp2,prefix_on,prefix_off"
+        required: false
+        default: ""
+
+concurrency:
+  group: bench-gpu
+  cancel-in-progress: false  # never cancel a kernel that is spending GPU quota
+
+jobs:
+  kaggle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    env:
+      KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+      KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+      - name: Check secrets
+        run: |
+          [ -n "$KAGGLE_USERNAME" ] && [ -n "$KAGGLE_KEY" ] || { echo "::error::Add KAGGLE_USERNAME and KAGGLE_KEY as repository secrets"; exit 1; }
+      - name: Push the kernel
+        run: |
+          uv tool install kaggle
+          sed -i "s/KAGGLE_USERNAME/$KAGGLE_USERNAME/" kaggle/kernel-metadata.json
+          if [ -n "${{ inputs.experiments }}" ]; then
+            sed -i "s/^VLLM_VERSION = /os.environ.setdefault('EXPERIMENTS', '${{ inputs.experiments }}')\nVLLM_VERSION = /" kaggle/bench_gpu.py
+          fi
+          kaggle kernels push -p kaggle
+      - name: Wait for the kernel (polls every minute)
+        run: |
+          K="$KAGGLE_USERNAME/open-llm-serving-gpu-bench"
+          for i in $(seq 1 220); do
+            S=$(kaggle kernels status "$K" 2>&1 || true); echo "$(date -u +%H:%M) $S"
+            case "$S" in
+              *'"complete"'*|*COMPLETE*) exit 0 ;;
+              *'"error"'*|*ERROR*|*'"cancel'*|*CANCEL*) echo "::error::kernel failed"; exit 1 ;;
+            esac
+            sleep 60
+          done
+          echo "::error::timed out waiting for the kernel"; exit 1
+      - name: Download results
+        if: always()
+        run: |
+          mkdir -p kaggle-out results/gpu
+          kaggle kernels output "$KAGGLE_USERNAME/open-llm-serving-gpu-bench" -p kaggle-out || true
+          find kaggle-out -name "*.json" -path "*results*" -exec cp {} results/gpu/ \;
+          find kaggle-out -name "gpu.csv" -exec cp {} results/gpu/ \;
+          ls -la results/gpu
+          cat results/gpu/status.json || true
+      - name: Report
+        if: always()
+        run: |
+          uv sync
+          files=$(ls results/gpu/*.json 2>/dev/null | grep -v status.json || true)
+          [ -n "$files" ] && uv run python scripts/report.py $files | tee results/gpu/README.md >> "$GITHUB_STEP_SUMMARY"
+          echo "RESULTS_TGZ_BEGIN"; tar czf - results/gpu | base64 -w0; echo; echo "RESULTS_TGZ_END"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gpu-results
+          path: |
+            results/gpu/
+            kaggle-out/
