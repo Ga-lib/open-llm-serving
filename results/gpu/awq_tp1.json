@@ -1,0 +1,242 @@
+{
+  "label": "Qwen3-4B AWQ 4-bit, 1x T4",
+  "engine": "vLLM 0.32.0 (GPU, T4)",
+  "model": "Qwen/Qwen3-4B-AWQ",
+  "workload": {
+    "input_tokens": 512,
+    "output_tokens": 128,
+    "shape": "unique",
+    "requests_per_user": 3
+  },
+  "slo": {
+    "ttft_s": 2.0,
+    "tpot_s": 0.2
+  },
+  "host": {
+    "machine": "x86_64",
+    "python": "3.13.16"
+  },
+  "timestamp": "2026-12-04T20:03:52+00:00",
+  "points": [
+    {
+      "concurrency": 1,
+      "requests": 3,
+      "failed": 0,
+      "duration_s": 7.57,
+      "request_throughput": 0.396,
+      "output_throughput": 50.7,
+      "total_throughput": 217.7,
+      "mean_prompt_tokens": 421.3,
+      "mean_output_tokens": 128.0,
+      "ttft_ms": {
+        "mean": 260.9,
+        "p50": 260.7,
+        "p90": 263.7,
+        "p99": 264.4
+      },
+      "tpot_ms": {
+        "mean": 17.7,
+        "p50": 17.7,
+        "p90": 17.8,
+        "p99": 17.8
+      },
+      "itl_ms": {
+        "mean": 17.7,
+        "p50": 17.7,
+        "p90": 18.4,
+        "p99": 28.4
+      },
+      "e2e_ms": {
+        "mean": 2509.1,
+        "p50": 2508.0,
+        "p90": 2525.7,
+        "p99": 2529.6
+      },
+      "goodput_rps": 0.396,
+      "slo_attainment": 1.0,
+      "server": {
+        "peak_kv_cache_usage": 0.008,
+        "peak_running": 1.0,
+        "peak_waiting": 0.0,
+        "prefix_cache_hit_rate": 0.0,
+        "preemptions": 0
+      }
+    },
+    {
+      "concurrency": 4,
+      "requests": 12,
+      "failed": 0,
+      "duration_s": 12.18,
+      "request_throughput": 0.985,
+      "output_throughput": 126.1,
+      "total_throughput": 541.5,
+      "mean_prompt_tokens": 421.6,
+      "mean_output_tokens": 128.0,
+      "ttft_ms": {
+        "mean": 809.8,
+        "p50": 984.8,
+        "p90": 993.2,
+        "p99": 994.1
+      },
+      "tpot_ms": {
+        "mean": 25.5,
+        "p50": 24.3,
+        "p90": 29.7,
+        "p99": 29.9
+      },
+      "itl_ms": {
+        "mean": 25.5,
+        "p50": 24.1,
+        "p90": 25.2,
+        "p99": 35.7
+      },
+      "e2e_ms": {
+        "mean": 4043.7,
+        "p50": 4056.9,
+        "p90": 4077.4,
+        "p99": 4077.4
+      },
+      "goodput_rps": 0.985,
+      "slo_attainment": 1.0,
+      "server": {
+        "peak_kv_cache_usage": 0.033,
+        "peak_running": 4.0,
+        "peak_waiting": 0.0,
+        "prefix_cache_hit_rate": 0.0,
+        "preemptions": 0
+      }
+    },
+    {
+      "concurrency": 16,
+      "requests": 48,
+      "failed": 0,
+      "duration_s": 30.68,
+      "request_throughput": 1.564,
+      "output_throughput": 200.2,
+      "total_throughput": 861.7,
+      "mean_prompt_tokens": 422.9,
+      "mean_output_tokens": 128.0,
+      "ttft_ms": {
+        "mean": 2317.8,
+        "p50": 2429.6,
+        "p90": 3447.8,
+        "p99": 4093.7
+      },
+      "tpot_ms": {
+        "mean": 62.0,
+        "p50": 60.5,
+        "p90": 74.6,
+        "p99": 78.8
+      },
+      "itl_ms": {
+        "mean": 62.0,
+        "p50": 49.7,
+        "p90": 53.4,
+        "p99": 736.3
+      },
+      "e2e_ms": {
+        "mean": 10197.7,
+        "p50": 10200.3,
+        "p90": 10818.0,
+        "p99": 11554.5
+      },
+      "goodput_rps": 0.521,
+      "slo_attainment": 0.333,
+      "server": {
+        "peak_kv_cache_usage": 0.132,
+        "peak_running": 16.0,
+        "peak_waiting": 7.0,
+        "prefix_cache_hit_rate": 0.0,
+        "preemptions": 0
+      }
+    },
+    {
+      "concurrency": 32,
+      "requests": 96,
+      "failed": 0,
+      "duration_s": 52.82,
+      "request_throughput": 1.817,
+      "output_throughput": 232.6,
+      "total_throughput": 1001.6,
+      "mean_prompt_tokens": 423.1,
+      "mean_output_tokens": 128.0,
+      "ttft_ms": {
+        "mean": 3485.2,
+        "p50": 3408.7,
+        "p90": 5928.0,
+        "p99": 7641.6
+      },
+      "tpot_ms": {
+        "mean": 110.7,
+        "p50": 109.7,
+        "p90": 126.4,
+        "p99": 133.4
+      },
+      "itl_ms": {
+        "mean": 110.7,
+        "p50": 80.5,
+        "p90": 87.1,
+        "p99": 1150.0
+      },
+      "e2e_ms": {
+        "mean": 17545.6,
+        "p50": 17393.5,
+        "p90": 19573.8,
+        "p99": 21855.7
+      },
+      "goodput_rps": 0.284,
+      "slo_attainment": 0.156,
+      "server": {
+        "peak_kv_cache_usage": 0.267,
+        "peak_running": 32.0,
+        "peak_waiting": 21.0,
+        "prefix_cache_hit_rate": 0.0,
+        "preemptions": 0
+      }
+    },
+    {
+      "concurrency": 64,
+      "requests": 192,
+      "failed": 0,
+      "duration_s": 99.85,
+      "request_throughput": 1.923,
+      "output_throughput": 246.1,
+      "total_throughput": 1061.1,
+      "mean_prompt_tokens": 423.8,
+      "mean_output_tokens": 128.0,
+      "ttft_ms": {
+        "mean": 5324.1,
+        "p50": 3697.9,
+        "p90": 11711.6,
+        "p99": 16439.2
+      },
+      "tpot_ms": {
+        "mean": 218.8,
+        "p50": 228.7,
+        "p90": 241.0,
+        "p99": 253.3
+      },
+      "itl_ms": {
+        "mean": 218.8,
+        "p50": 141.7,
+        "p90": 154.6,
+        "p99": 1231.7
+      },
+      "e2e_ms": {
+        "mean": 33111.9,
+        "p50": 32821.5,
+        "p90": 40711.9,
+        "p99": 45551.1
+      },
+      "goodput_rps": 0.0,
+      "slo_attainment": 0.0,
+      "server": {
+        "peak_kv_cache_usage": 0.53,
+        "peak_running": 64.0,
+        "peak_waiting": 51.0,
+        "prefix_cache_hit_rate": 0.0,
+        "preemptions": 0
+      }
+    }
+  ]
+}

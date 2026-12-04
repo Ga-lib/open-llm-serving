@@ -134,6 +134,22 @@ MODEL=Qwen/Qwen3-4B-AWQ docker compose up -d      # swap the model
 | `fp16_tp2` | Does splitting across two T4s (tensor parallel) pay for its communication overhead? |
 | `prefix_on` / `prefix_off` | The prefix-caching result above, on a GPU, with ~2,000-token prompts |
 
+### GPU results (Kaggle, 2× T4, vLLM 0.32.0)
+
+Qwen3-4B, ~512 input / 128 output tokens per request, same SLO as above (TTFT ≤ 2 s, ≤ 200 ms per output token). Full tables: [`results/gpu/README.md`](results/gpu/README.md); raw data in [`results/gpu/`](results/gpu/).
+
+| Setup | 1 user: TPOT p50 | 16 users: output tok/s | 16 users: TTFT p50 | 16 users: requests meeting SLO | Peak output tok/s (64 users) |
+|---|---|---|---|---|---|
+| fp16, 1× T4 | 39.4 ms | 153 | 2.43 s | 33% | 206 |
+| AWQ 4-bit, 1× T4 | **17.7 ms** | 200 | 2.43 s | 33% | 246 |
+| fp16, 2× T4 tensor parallel | 21.6 ms | **266** | **1.31 s** | **85%** | **398** |
+
+- **4-bit AWQ is the cheap win on one GPU.** On a memory-bandwidth-bound T4, reading 4-bit weights makes single-user decoding **2.2× faster** (39 → 18 ms per token) and lifts peak throughput 19%. It does not move the capacity knee, though: both single-GPU setups meet the SLO for every request at 4 users and for only a third of them at 16, because prefill of new requests, not decoding, is what queues.
+- **Two GPUs pay for their communication.** Tensor parallelism halves time-to-first-token at 16 users and keeps 85% of requests inside the SLO there (vs 33%), with **1.9×** the peak throughput of one fp16 GPU. On PCIe-connected T4s with no NVLink this was not a given.
+- **Prefix caching holds up on the GPU.** With ~2,000-token prompts sharing a system prompt, 77% of prompt tokens came from the cache: p99 TTFT fell from **12.8 s to 5.2 s** and throughput rose **1.9×** at 8 users.
+
+Each point is 3 requests per user, so p99 values at low concurrency rest on few samples; the medians and throughput are the robust numbers.
+
 The [GPU workflow](.github/workflows/bench-gpu.yml) pushes it as a private Kaggle kernel through the Kaggle API, waits, and downloads the results into `results/gpu/`. To enable it, add a `KAGGLE_API_TOKEN` repository secret (an API token from a phone-verified Kaggle account; set the `KAGGLE_USERNAME` repository variable if yours differs), then run the workflow from the Actions tab. Each run uses about one hour of Kaggle's 30 free GPU hours per week.
 
 ## Project structure

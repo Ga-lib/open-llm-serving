@@ -1,0 +1,27 @@
+[
+  {
+    "name": "fp16_tp1",
+    "ok": true,
+    "startup_s": 227.5
+  },
+  {
+    "name": "awq_tp1",
+    "ok": true,
+    "startup_s": 171.2
+  },
+  {
+    "name": "fp16_tp2",
+    "ok": true,
+    "startup_s": 166.7
+  },
+  {
+    "name": "prefix_on",
+    "ok": true,
+    "startup_s": 80.5
+  },
+  {
+    "name": "prefix_off",
+    "ok": true,
+    "startup_s": 105.8
+  }
+]
