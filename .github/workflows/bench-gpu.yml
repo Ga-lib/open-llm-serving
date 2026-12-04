@@ -35,7 +35,7 @@ jobs:
           [ -n "$KAGGLE_API_TOKEN" ] || unset KAGGLE_API_TOKEN
       - name: Push the kernel
         run: |
-          uv tool install 'kaggle>=1.8'
+          uv tool install 'kaggle>=1.8' --with six
           sed -i "s/KAGGLE_USERNAME/$KAGGLE_USERNAME/" kaggle/kernel-metadata.json
           if [ -n "${{ inputs.experiments }}" ]; then
             sed -i "s/^VLLM_VERSION = /os.environ.setdefault('EXPERIMENTS', '${{ inputs.experiments }}')\nVLLM_VERSION = /" kaggle/bench_gpu.py
