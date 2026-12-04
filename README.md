@@ -134,7 +134,7 @@ MODEL=Qwen/Qwen3-4B-AWQ docker compose up -d      # swap the model
 | `fp16_tp2` | Does splitting across two T4s (tensor parallel) pay for its communication overhead? |
 | `prefix_on` / `prefix_off` | The prefix-caching result above, on a GPU, with ~2,000-token prompts |
 
-The [GPU workflow](.github/workflows/bench-gpu.yml) pushes it as a private Kaggle kernel through the Kaggle API, waits, and downloads the results into `results/gpu/`. To enable it, add `KAGGLE_USERNAME` and `KAGGLE_KEY` (from a phone-verified Kaggle account's API token) as repository secrets, then run the workflow from the Actions tab. Each run uses about one hour of Kaggle's 30 free GPU hours per week.
+The [GPU workflow](.github/workflows/bench-gpu.yml) pushes it as a private Kaggle kernel through the Kaggle API, waits, and downloads the results into `results/gpu/`. To enable it, add a `KAGGLE_API_TOKEN` repository secret (an API token from a phone-verified Kaggle account; set the `KAGGLE_USERNAME` repository variable if yours differs), then run the workflow from the Actions tab. Each run uses about one hour of Kaggle's 30 free GPU hours per week.
 
 ## Project structure
 
